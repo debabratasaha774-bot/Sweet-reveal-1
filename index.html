@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Sweet Reveal</title>
+
+<!-- simple reset + nice font -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg1: #0f172a;
+    --bg2: #0b1220;
+    --accent: linear-gradient(90deg,#ff7bdc,#7be5ff 40%, #a8ff78);
+    --glass: rgba(255,255,255,0.06);
+    --card: rgba(255,255,255,0.04);
+  }
+
+  html,body{
+    height:100%;
+    margin:0;
+    font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;
+    background: radial-gradient(1200px 600px at 10% 20%, rgba(123,229,255,0.06), transparent 10%),
+                radial-gradient(900px 500px at 90% 80%, rgba(255,123,220,0.04), transparent 10%),
+                linear-gradient(180deg,var(--bg1),var(--bg2));
+    color:#e6eef8;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+  }
+
+  .wrap{
+    min-height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:48px 20px;
+  }
+
+  .card{
+    max-width:820px;
+    width:100%;
+    text-align:center;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:18px;
+    padding:44px;
+    box-shadow: 0 8px 30px rgba(2,6,23,0.6);
+    border: 1px solid rgba(255,255,255,0.04);
+    backdrop-filter: blur(6px);
+  }
+
+  .emoji{
+    font-size:48px;
+    display:block;
+    margin-bottom:14px;
+    transform-origin:center;
+  }
+
+  h1{
+    margin: 6px 0 12px;
+    font-weight:700;
+    font-size:28px;
+    letter-spacing:-0.2px;
+  }
+
+  p.lead{
+    margin:0 0 22px;
+    color: #cfe7ff;
+    font-weight:500;
+  }
+
+  .cta{
+    display:inline-flex;
+    gap:12px;
+    align-items:center;
+    justify-content:center;
+    padding:12px 20px;
+    border-radius:999px;
+    font-weight:700;
+    cursor:pointer;
+    user-select:none;
+    background: linear-gradient(90deg,#ff7bdc,#7be5ff);
+    color:#04263a;
+    border: none;
+    box-shadow: 0 8px 18px rgba(123,229,255,0.08);
+    transition: transform .16s ease, box-shadow .16s;
+    font-size:16px;
+  }
+  .cta:active{ transform: translateY(1px) scale(.998); }
+
+  .attribution{
+    margin-top:18px;
+    color: #9fbad0;
+    font-size:13px;
+  }
+
+  /* secret reveal area */
+  .secret{
+    max-width:680px;
+    margin:18px auto 0;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    padding:18px 20px;
+    border-radius:12px;
+    border:1px solid rgba(255,255,255,0.03);
+    transform-origin:center;
+    opacity:0;
+    transform: translateY(14px) scale(.98);
+    transition: opacity .45s cubic-bezier(.2,.9,.2,1), transform .45s cubic-bezier(.2,.9,.2,1);
+    pointer-events:none;
+    color: #eaf8ff;
+  }
+
+  .secret.show{
+    opacity:1;
+    transform: translateY(0) scale(1);
+    pointer-events:auto;
+  }
+
+  .secret h2{
+    margin:0 0 8px;
+    font-size:18px;
+  }
+  .secret p{ margin:0; color:#cfe7ff; line-height:1.45; }
+
+  /* small screens */
+  @media (max-width:520px){
+    .card{ padding:28px; border-radius:14px; }
+    h1{ font-size:22px;}
+    .emoji{ font-size:40px; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" role="main" aria-labelledby="title">
+      <div class="emoji" aria-hidden="true">👋</div>
+
+      <h1 id="title">I have a little secret for you...</h1>
+      <p class="lead">And trust me... only <strong>YOU</strong> deserve this ✨</p>
+
+      <button class="cta" id="openBtn" aria-expanded="false" aria-controls="secret">
+        Open it
+      </button>
+
+      <div class="secret" id="secret" aria-hidden="true">
+        <h2>🎉 Congratulations — here it is!</h2>
+        <p id="secretContent">You found the secret message. Replace this text with your reveal: a coupon, a love note, a puzzle answer, a link, or anything.</p>
+      </div>
+
+      <div class="attribution">— <span id="author">@anujbuilds</span></div>
+    </div>
+  </div>
+
+  <!-- confetti library (tiny) -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <script>
+    const btn = document.getElementById('openBtn');
+    const secret = document.getElementById('secret');
+    const secretContent = document.getElementById('secretContent');
+    const author = document.getElementById('author');
+
+    // Customize initial values here (no build step)
+    const CONFIG = {
+      secretHtml: `You found it — use code <strong>SWEET20</strong> for a 20% discount. ❤️`,
+      authorText: '@anujbuilds',   // edit the handle/name shown
+      confetti: true
+    };
+
+    // set initial attribution
+    author.textContent = CONFIG.authorText;
+
+    let opened = false;
+    btn.addEventListener('click', () => {
+      opened = !opened;
+      btn.setAttribute('aria-expanded', String(opened));
+      if(opened){
+        // insert secret (HTML allowed)
+        secretContent.innerHTML = CONFIG.secretHtml;
+
+        // reveal with animation class
+        secret.classList.add('show');
+        secret.setAttribute('aria-hidden', 'false');
+
+        // subtle pulse on emoji
+        document.querySelector('.emoji').animate([
+          { transform: 'scale(1)' },
+          { transform: 'scale(1.14)' },
+          { transform: 'scale(1)' }
+        ], { duration: 700, easing: 'ease-out' });
+
+        // confetti burst
+        if(CONFIG.confetti && window.confetti){
+          confetti({
+            particleCount: 60,
+            spread: 60,
+            origin: { y: 0.3 }
+          });
+        }
+        // change CTA to "Close"
+        btn.textContent = 'Close';
+      } else {
+        secret.classList.remove('show');
+        secret.setAttribute('aria-hidden', 'true');
+        btn.textContent = 'Open it';
+      }
+    });
+
+    // optional: reveal if user presses Enter on CTA
+    btn.addEventListener('keyup', (e) => {
+      if(e.key === 'Enter') btn.click();
+    });
+  </script>
+</body>
+</html>
